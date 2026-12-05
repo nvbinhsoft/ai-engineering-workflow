@@ -14,6 +14,8 @@
 - **Inputs:** Ticket/requirements, approved API or data contract and version/path, relevant source files. Distinguish confirmed requirements from user-reported hypotheses and unresolved decisions; do not delegate an unapproved business choice.
 - **Project context to carry forward:** Relevant README/module instructions, conventions, tests and environment constraints. Do not assume the subagent inherits the main agent's context or active skill.
 
+**For a read-only planning reviewer:** Use the current draft/version, discovered requirement evidence, proposed choices, assumptions and open decisions (not an approved implementation contract). Include relevant review dimensions and source paths; return prioritized findings with evidence, impact and recommendation, or material limits. Do not edit project files, approve scope or perform implementation. The coordinator reconciles findings and presents the plan for human approval.
+
 ## Dependencies and workspace
 
 - **Dependencies:** IDs and evidence that prerequisites are Verified before this task is Ready.

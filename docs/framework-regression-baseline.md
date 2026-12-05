@@ -23,6 +23,10 @@ Use the [scenario catalog](workflow-scenario-tests.md) in disposable fixtures. P
 
 Groups overlap; execute each selected unique scenario once per run, expanding variants where required. For focused smoke testing prioritize U01, U04, U08, U11, U13, U26, U51, U62, U79, U81 and U85–U95; this does not replace the affected full suite. Start with Codex and repeat relevant cases independently on Claude Code and Gemini before claiming their runtime support.
 
+## Additional candidate — pre-approval plan review (PR #13)
+
+Compare against the PR #12 candidate [aa0f0a9](https://github.com/nvbinhsoft/ai-engineering-workflow/commit/aa0f0a915d372f73bc6c1d43a685d0403781b2d4) to isolate the planning change, then compare the combined changes against the PR #11 reference. Retain the existing recovery suite; add U96–U101 and rerun U01, U04, U08, U10–U12, U25–U26, U51, U56–U63, U64–U70, U71–U78 and U79–U84. For high-risk tasks, compare first user-visible plan quality, missed material rules/risks, test adequacy, developer revision requests, elapsed time and token use if available; observe actual reviewer capability, findings and corrections rather than labels. Test unavailable delegation and tiny-task fallback. A better plan does not justify weakened approval, unbounded review cycles, unauthorized writes or poorer implementation verification. The PR #13 runtime suite is **Not run**; assess PR #12 recovery independently before combined adoption.
+
 ## Evidence and release decision
 
 - L1 static: inspect changed/new files, links/anchors, scenario IDs/tables, provider precedence, skill frontmatter and preserved approval/G4/G5/opt-in behavior. Confirm no mandatory new task artifact, dependency or stage.
