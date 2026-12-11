@@ -1,13 +1,13 @@
 # Skill Catalog — Activation and Ownership
 
-> **Status:** Three draft skills exist as **portable sources**. They are available as shared source files; activation and behavior have not been validated across tools. The shared engineering workflow remains usable without any skill.
+> **Status:** Three draft skills exist as **portable sources**. They are available as shared source files; activation and behavior have not been validated across tools. When the skills are installed, the provider entry files make the matching skill the **required first step** for every task except explain-only requests (real Claude Code use showed long tasks skipping report and test-map rules when the skill was optional). Without installed skills, the shared workflow still works; report that as an adoption gap.
 
 ## Choose by the primary user request
 
 | Skill | Use when | Do not activate for | Main output | Status |
 |---|---|---|---|---|
 | **bug-investigation** | Diagnose, reproduce, or correct an existing defect | New feature, tutorial, independent diff review | Evidence-backed cause (or uncertainty), reproduction, authorized fix, verification | Draft |
-| **feature-development** | Build new behavior, such as a new API, screen, or integration | Pure bug diagnosis, standalone review, concept explanation | Behavior checked against acceptance criteria; clear delivery report | Draft |
+| **feature-development** | Build or change behavior, such as a new API, screen, or integration, including documentation and configuration changes (applied proportionately) | Pure bug diagnosis, standalone review, concept explanation | Behavior checked against acceptance criteria; clear delivery report | Draft |
 | **workflow-code-review** | Assess an existing diff, commit, branch, or PR | Implement new behavior, diagnose unrelated incident, generic teaching | Prioritized actionable findings or a clear no-findings report | Draft |
 
 ## Trigger examples

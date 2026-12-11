@@ -12,7 +12,7 @@ For ongoing maintenance after initialization, follow [Project Profile Maintenanc
 2. Populate sections from **observed files and documented facts**, linking to source paths. Identify inconsistencies; prefer code/configuration for executable facts, and report material conflicts rather than silently resolving them.
 3. Label evidence precisely: **Observed** (found in repository), **Documented** (claimed by docs), **Verified** (safely executed or confirmed), **Not verified**, **Not found**, or **Owner decision required**. A command found in a README is **Documented**, not automatically **Verified**.
 4. For policies that cannot be inferred (approvers, access to live systems, risk exceptions), record **Owner decision required**. Apply the restrictive shared defaults from `decision-authority.md` meanwhile. Do not fabricate owners, production controls, credentials, or capability tests.
-5. Write/update this profile **only when local documentation edits are within the user's authorized scope** (e.g., explicit workflow initialization). For a read-only request, use discovered context without modifying this file; optionally offer an initialization step later.
+5. Write/update this profile **only when local documentation edits are within the user's authorized scope** (e.g., explicit workflow initialization). Initialization and refresh first present a short plan (sections to create or change, evidence sources, unknowns, existing decisions kept) and stop for approval. For a read-only request, use discovered context without modifying this file; optionally offer an initialization step later.
 6. **Do not rewrite this profile for each task.** Read it as context, but update it only on explicit initialization/refresh or when an approved, durable project change makes its facts materially outdated (for example a new module or changed test command). Prefer a small, focused diff. Do not add ticket-by-ticket activity logs, volatile results, timestamps of every invocation, or temporary task notes.
 7. Ask the user only about **material unanswered decisions that block the requested action**. Nonblocking unknowns can stay labeled. Do not block everyday tasks merely because the profile is incomplete.
 
@@ -58,6 +58,18 @@ Only mark **Verified** after executing the check in an approved environment and 
 - **Shared contracts and owners:** Not yet inspected.
 - **Known constraints / compatibility requirements:** Not yet inspected.
 - **Review document preferences and confidentiality constraints (if established):** Not yet inspected. Record only durable project/user conventions, permitted locations/formats and sharing restrictions if known. Do not assume publication permission or require PR-template discovery.
+
+### Rule files by change type
+
+Which project rule files apply to which kind of change. Plans name the matching rows, self-review checks them, and handoffs carry them; how a reviewer uses this table is defined in `.ai-workflow/framework/core/agent-orchestration.md` (independent reviewer). Fill from observed project documents only.
+
+| Change touches | Rule files that apply |
+|---|---|
+| Any code or tests | Not yet inspected (coding conventions) |
+| Public API or contracts | Not yet inspected (API standard, contract docs) |
+| Database schema, migrations, persistence | Not yet inspected |
+| Business rules | Not yet inspected (domain guide) |
+| Workflow files (entry file, `.ai-workflow/`, provider skills/agents) | The approved plan, plus the skills, core files, templates and `.ai-workflow/docs/tool-compatibility.md` that the changed text overlaps or points to |
 
 ## 5. AI runtime and delegation
 

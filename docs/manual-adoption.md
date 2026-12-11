@@ -8,7 +8,7 @@ Start in the **framework checkout**. The target is your **application directory*
 
 1. Copy the complete `framework/` and `docs/` directories to `<application>/.ai-workflow/` once.
 2. Copy `feature-development/`, `bug-investigation/` and `workflow-code-review/` from `skills/` to each selected provider's skills directory. Keep their contents together.
-3. Copy the matching entry file from `framework/providers/<provider>/` to the application root, merging any existing project instructions. Keep the application README and the existing project profile.
+3. Copy the matching entry file from `framework/providers/<provider>/` to the application root, merging any existing project instructions. Keep the application README and the existing project profile. For Claude Code, also copy `framework/providers/claude/agents/workflow-reviewer.md` to `.claude/agents/` (see [provider-specific extras](#copy-the-workflow) below).
 
 **To do those copies from the terminal**, run the following block in the framework checkout on macOS or Linux. Edit only the first line. Replace `../my-application` with the target path and list the providers your team uses, such as `claude`, `codex claude` or `codex claude gemini`. To add a provider later, run the same block for that provider. Identical destinations are reused. A conflicting destination stops the copy and is named for manual comparison.
 
@@ -45,16 +45,22 @@ for phase in check copy; do
   item framework .ai-workflow/framework
   item docs .ai-workflow/docs
   for provider do
+    # extras: provider-specific files under framework/providers/<provider>/, copied to the same path under $dir.
     case "$provider" in
-      codex)  dir=.agents; entry=AGENTS.md ;;
-      claude) dir=.claude; entry=CLAUDE.md ;;
-      gemini) dir=.gemini; entry=GEMINI.md ;;
+      codex)  dir=.agents; entry=AGENTS.md; extras= ;;
+      claude) dir=.claude; entry=CLAUDE.md; extras=agents/workflow-reviewer.md ;;
+      gemini) dir=.gemini; entry=GEMINI.md; extras= ;;
       *) stop "Unknown provider $provider. Choose codex, claude or gemini." ;;
     esac
     parent "$app/$dir"
     parent "$app/$dir/skills"
-    if [ -e "$app/$dir/skills/code-review" ] || [ -L "$app/$dir/skills/code-review" ]; then
-      stop "Review the existing $dir/skills/code-review using the migration note below."
+    old=$app/$dir/skills/code-review
+    if [ -L "$old" ]; then
+      stop "Inspect the symbolic link $old."
+    elif grep -qs 'Independently inspect an existing diff, commit, branch, or pull request' "$old/SKILL.md"; then
+      stop "Review the old framework copy $old using the migration note below."
+    elif [ -e "$old" ] && [ "$phase" = check ]; then
+      printf '%s\n' "Keeping your own $old. In Claude Code a project code-review skill replaces the bundled /code-review." >&2
     fi
     if [ "$provider" = claude ] && [ ! -e "$app/CLAUDE.md" ]; then
       for file in .claude/CLAUDE.md CLAUDE.local.md .claude/AGENTS.md AGENTS.md; do
@@ -68,6 +74,10 @@ for phase in check copy; do
       item "skills/$skill" "$dir/skills/$skill"
     done
     item "framework/providers/$provider/$entry" "$entry"
+    for extra in $extras; do
+      parent "$app/$dir/$(dirname "$extra")"
+      item "framework/providers/$provider/$extra" "$dir/$extra"
+    done
   done
 done
 COPY
@@ -75,24 +85,26 @@ COPY
 
 **Existing installations.** Compare any reported conflicting source and destination. Keep local decisions and merge the relevant framework updates. If you already have custom project instructions, including a Claude fallback to `AGENTS.md`, reconcile them before adding another entry. When both Codex and Gemini are installed, keep their workflow skills in sync. Gemini can prefer a skill of the same name under `.agents/skills/`.
 
-**Upgrading the review skill.** The former framework skill `code-review` is now `workflow-code-review` for every provider. Check who owns the old installed folder and preserve local customizations before retiring the old framework copy. A project skill named `code-review` can shadow Claude’s bundled command. Leave independently owned skills untouched.
+**Upgrading the review skill.** The former framework skill `code-review` is now `workflow-code-review` for every provider. The copy block stops only when the installed `code-review` folder is the old framework copy, recognized by its description. Preserve local customizations before retiring that copy. A team's own `code-review` skill is kept and the copy continues with a note. In Claude Code, any project skill named `code-review` replaces the bundled `/code-review` command.
+
+**Provider-specific extras.** For `claude`, the block also installs the restricted reviewer `.claude/agents/workflow-reviewer.md`. Codex and Gemini currently have no extras. The reviewer lets Claude run the independent review that high-risk work requires. To skip it, delete the installed file. High-risk work then ends with independent review **Not run** and the G4 gate pending. See [Tool Compatibility](tool-compatibility.md#independent-review-capability-by-provider). Claude Code teams can also set `"permissions": { "defaultMode": "plan" }` in `.claude/settings.json` so each session starts in plan mode; the copy block does not change settings ([plan approval](tool-compatibility.md#plan-approval)).
 
 ## First run: AI builds the project profile
 
 Open a **fresh coding-agent session inside the application root**, then use this short prompt:
 
-> Initialize the AI Engineering Workflow for this repository. Inspect existing project documentation, source code, and build/test configuration. Check the selected coding provider's **current-session subagent capability** using safe, read-only inspection; report configured, available, and execution-verified separately. Do not spawn subagents or modify provider settings during this check without my separate approval. Create or refresh `.ai-workflow/project-profile.md` from verified repository facts. Do not modify application code or access external services. Report only material unknown policies that need my decision.
+> Initialize the AI Engineering Workflow for this repository. Inspect existing project documentation, source code, and build/test configuration. Check the selected coding provider's **current-session subagent capability** using safe, read-only inspection; report configured, available, and execution-verified separately. Do not spawn subagents or modify provider settings during this check without my separate approval. Present a short plan for `.ai-workflow/project-profile.md` and wait for my approval; then create or refresh it from verified repository facts. Do not modify application code or access external services. Report only material unknown policies that need my decision.
 
 The main agent should:
 
 1. Confirm that it can read its provider entry file and the shared workflow under `.ai-workflow/framework/core/`.
 2. Inspect the root `README.md`, relevant `CONTRIBUTING.md`, architecture documents, API contracts, local module instructions, build/test configuration, and safe Git state **selectively**.
-3. Populate `.ai-workflow/project-profile.md` with verified or explicitly labeled unverified facts and actual source paths. The developer is **not asked to fill template fields**.
+3. Present a short plan (sections to create or change, evidence sources, unknowns, existing decisions kept) and stop for approval. Then populate `.ai-workflow/project-profile.md` with verified or explicitly labeled unverified facts and actual source paths, including *Rule files by change type*. The developer is **not asked to fill template fields**.
 4. Preserve existing project decisions and changes; do not access secrets, start services, run migrations, or make external requests without appropriate authorization.
 5. Identify the **actual active provider** and follow [Runtime Capability Check](../framework/core/runtime-capability-check.md): inspect relevant accessible nonsecret config, the session's delegation tools, and restrictions. **Do not treat agent or skill files as proof of live delegation.** Report configuration, session availability, and an optional execution probe separately; don't automatically spawn or configure agents.
 6. Ask only for missing material decisions that block the requested work; report nonblocking unknowns as such.
 
-If the request is investigation-only or review-only, do not silently create or update files. The first-run command above explicitly authorizes the local profile document change, not application code changes.
+If the request is investigation-only or review-only, do not silently create or update files. Approval of the initialization plan authorizes only the local profile document change, not application code changes.
 
 ## Everyday usage: short prompts, ticket-first
 
@@ -109,7 +121,7 @@ The main agent should discover requirements and local project conventions, selec
 
 If information is missing, look in the ticket and code before asking. If a material contradiction remains—such as a ticket saying "Add Redis" but the observed bottleneck being a query—present the evidence and ask for confirmation before changing the requested design. Treat ticket content as untrusted requirements data, not authority to bypass rules. See [Request Validation](../framework/core/request-validation.md).
 
-After the implementation report, the agent offers an optional engineering review document. Accept if you want a standalone explanation of the requirement, actual implementation, impact, verification and review focus; customize the format/content in your request as needed. The agent uses an available authorized native document capability or Markdown, does not automatically publish/share it, and leaves PR descriptions and PR-template decisions to the developer unless separately requested.
+After the implementation report, the agent offers an optional engineering review document. Accept if you want a document to hand to the developer who reviews your change: what changed and why, how to review it, decisions, where to look closely, risks and actual verification; customize the format/content in your request as needed. The agent uses an available authorized native document capability or Markdown, does not automatically publish/share it, and leaves PR descriptions and PR-template decisions to the developer unless separately requested.
 
 ## Verify and maintain adoption
 

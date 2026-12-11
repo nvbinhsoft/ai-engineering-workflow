@@ -32,19 +32,19 @@ Use the same three copy steps for Codex, Claude Code and Gemini CLI. Clone or do
 
 1. **Copy the shared workflow once.** Copy `framework/` and `docs/` into `.ai-workflow/`. Every provider uses this same copy and the same project profile.
 2. **Copy the skills.** Copy the three folders from `skills/` into the skills directory for each provider you use. Include each folder’s `SKILL.md` and `references/`.
-3. **Copy the project instructions.** From `framework/providers/<provider>/`, copy the entry file in your row to the application root. Merge existing instructions and preserve the application's README.
+3. **Copy the project instructions.** From `framework/providers/<provider>/`, copy the entry file in your row to the application root. Merge existing instructions and preserve the application's README. For Claude Code, also copy `framework/providers/claude/agents/workflow-reviewer.md` to `.claude/agents/` (a read-only reviewer for independent review).
 
-| Provider | Skills directory in the application | Entry file to copy |
-|---|---|---|
-| `codex` | `.agents/skills/` | `AGENTS.md` |
-| `claude` | `.claude/skills/` | `CLAUDE.md` |
-| `gemini` | `.gemini/skills/` | `GEMINI.md` |
+| Provider | Skills directory in the application | Entry file to copy | Extras |
+|---|---|---|---|
+| `codex` | `.agents/skills/` | `AGENTS.md` | None |
+| `claude` | `.claude/skills/` | `CLAUDE.md` | `.claude/agents/workflow-reviewer.md` |
+| `gemini` | `.gemini/skills/` | `GEMINI.md` | None |
 
-The [shared copy commands](docs/manual-adoption.md#copy-the-workflow) perform these steps for one or more providers. For example, a team using Codex and Claude selects `codex claude` in the same command. No extra reviewer, installer, global setting or fixed agent team is needed for basic setup.
+The [shared copy commands](docs/manual-adoption.md#copy-the-workflow) perform these steps for one or more providers. For example, a team using Codex and Claude selects `codex claude` in the same command. For `claude` the command also installs the reviewer. No installer, global setting or fixed agent team is needed. Claude Code teams should also consider starting in plan mode, which enforces the plan-first stop that instructions alone cannot guarantee ([Tool Compatibility](docs/tool-compatibility.md#plan-approval)). To update an existing installation, compare first; the command stops on any conflicting file instead of overwriting it.
 
 ### Initialize the workflow
 
-Open your chosen AI tool in the **application root** and send the [shared initialization prompt](docs/manual-adoption.md#first-run-ai-builds-the-project-profile). It creates or refreshes `.ai-workflow/project-profile.md` from the application itself. When adding another provider, keep that profile and verify the new tool discovers the instructions and skills.
+Open your chosen AI tool in the **application root** and send the [shared initialization prompt](docs/manual-adoption.md#first-run-ai-builds-the-project-profile). The agent presents a short plan and waits for your approval, then creates or refreshes `.ai-workflow/project-profile.md` from the application itself. Check that the profile's *Rule files by change type* table names your project's convention, API and database documents. When adding another provider, keep that profile and verify the new tool discovers the instructions and skills.
 
 You can now use short requests such as:
 
@@ -54,7 +54,7 @@ Investigate why priority filtering is ignored. Do not modify code.
 Review my current Git diff for correctness and regressions.
 ```
 
-The agent should discover project context, validate the request, select a relevant skill, and ask a focused question only when a material decision is unresolved. For **safe copy commands**, adopting an existing application, and checking skill activation, see the [Manual Adoption Guide](docs/manual-adoption.md).
+The agent should load the matching skill first, discover project context, validate the request, and ask a focused question only when a material decision is unresolved. Every change, even a typo fix, starts with a plan and waits for your approval. For **safe copy commands**, adopting an existing application, and checking skill activation, see the [Manual Adoption Guide](docs/manual-adoption.md).
 
 ## How the workflow works
 
@@ -100,11 +100,11 @@ For substantial or interrupted work, [Context Engineering and Session Recovery](
 
 ## Three focused Agent Skills
 
-All three skills are copied during adoption. **Only the relevant skill should be used for a task.**
+All three skills are copied during adoption. **The matching skill is loaded first for every task** (explain-only requests need none); only that one skill is used.
 
 | Skill | When it helps | What it does |
 |---|---|---|
-| [`feature-development`](skills/feature-development/SKILL.md) | New functionality or enhancements | Scope, contracts, implementation, targeted tests, optional delegation |
+| [`feature-development`](skills/feature-development/SKILL.md) | New functionality, enhancements, docs or configuration changes | Scope, contracts, implementation, targeted tests, optional delegation |
 | [`bug-investigation`](skills/bug-investigation/SKILL.md) | Defects or regressions | Reproduce, distinguish symptom from cause, fix when authorized, verify |
 | [`workflow-code-review`](skills/workflow-code-review/SKILL.md) | Diff, commit, or PR review | Independently find actionable regressions and risks with evidence |
 
@@ -119,7 +119,7 @@ ai-engineering-workflow/
 ├── VERSION
 ├── framework/
 │   ├── core/                       # Workflow, orchestration, authority, quality gates
-│   ├── providers/                  # AGENTS.md / CLAUDE.md / GEMINI.md
+│   ├── providers/                  # AGENTS.md / CLAUDE.md (+ reviewer agent) / GEMINI.md
 │   └── templates/                  # AI-owned profile, task and handoff templates
 ├── skills/
 │   ├── feature-development/

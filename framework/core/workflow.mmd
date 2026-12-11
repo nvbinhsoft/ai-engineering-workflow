@@ -29,15 +29,19 @@ flowchart TD
     K -->|No| X
     K -->|Yes| L["INTEGRATE<br/>Combine findings/changes; check scope"]
     L --> SR["SELF-REVIEW<br/>Integrated diff · failure paths · assertions"]
-    SR --> IR{"Independent review needed<br/>by risk/policy?"}
+    SR --> IR{"Independent review required by risk/policy<br/>and not yet run, or any code/test/config/build/contract<br/>change since last review?"}
     IR -->|No| M["5. VERIFY<br/>Acceptance criteria · evidence · risks<br/>Durable profile freshness, if relevant"]
-    IR -->|Yes| RC{"Independent reviewer<br/>available and safe?"}
+    IR -->|Yes| RL{"First review, or re-review rounds<br/>used fewer than 2?<br/>Round = every pass after the first review"}
+    RL -->|Yes| RC{"Independent reviewer<br/>available and safe?"}
+    RL -->|No| RE["Report unresolved findings or pending changes + options<br/>More rounds · defer · replan<br/>G4 pending"]
     RC -->|No| RN["Record review gap<br/>Keep G4 pending if required"]
     RN --> M
-    RC -->|Yes| RR["Read-only reviewer<br/>Separate context · integrated diff/tests"]
-    RR --> RF{"Important review findings?"}
+    RC -->|Yes| RR["Read-only reviewer<br/>First pass: integrated diff/tests<br/>Re-review: prior findings + diff since last review"]
+    RR --> RF{"Important findings, or prior findings<br/>not resolved (excluding Deferred)?"}
     RF -->|No| M
     RF -->|Yes| O
+    RE --> R
+    RE -.->|Developer decides| F
     M --> N{"Required quality<br/>gate satisfied?"}
     N -->|No| O["Diagnose failure<br/>Code · test · environment · other"]
     O --> CI{"Required check blocked locally<br/>but possible only in CI?"}
@@ -76,7 +80,7 @@ flowchart TD
     classDef work fill:#e9f2ff,stroke:#366fac,color:#162d47,stroke-width:1px
     classDef done fill:#e7f5eb,stroke:#39835b,color:#173b27,stroke-width:1px
     classDef stop fill:#fbe8e8,stroke:#b65d5d,color:#532020,stroke-width:1px
-    class C,D,G,H,K,N,CI,CA,CC,P,S,V,Y,IR,RC,RF,IM,AP,MC decision
-    class B,E,E2,F,I,J,L,M,O,Q,R,T,U,W,Z,AA,CB,SR,RR,RN,PL,RD,RV work
+    class C,D,G,H,K,N,CI,CA,CC,P,S,V,Y,IR,RL,RC,RF,IM,AP,MC decision
+    class B,E,E2,F,I,J,L,M,O,Q,R,T,U,W,Z,AA,CB,SR,RR,RN,RE,PL,RD,RV work
     class A,AB done
     class X,PA stop

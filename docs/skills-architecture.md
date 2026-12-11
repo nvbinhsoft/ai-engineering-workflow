@@ -16,7 +16,7 @@ A skill is a repeatable procedure for a matching task. **It is not an agent and 
 - **feature-development:** Turn approved requirements into working behavior with proportionate planning, implementation, and verification.
 - **workflow-code-review:** Independently inspect an existing diff or PR and return evidence-backed findings, read-only by default.
 
-All three skill folders are included in this repository and may be copied to an adopting project's native skill directory. **Installing all three does not mean activating all three.** Choose based on the user's primary objective.
+All three skill folders are included in this repository and may be copied to an adopting project's native skill directory. **Installing all three does not mean activating all three.** The provider entry files route each request to the one matching skill, which is loaded first, before any plan or edit. Explain-only requests need no skill; other requests outside the three (a Git action, running checks, a follow-up) keep the current task's skill or use none.
 
 ## Delegation
 

@@ -1,6 +1,6 @@
 ---
 name: workflow-code-review
-description: Independently inspect an existing diff, commit, branch, or pull request for actionable defects, regressions, and risk with supporting evidence. Read-only by default; not for implementation or standalone bug diagnosis.
+description: Independently inspect an existing diff, commit, branch, or pull request for actionable defects, regressions, and risk with supporting evidence. Applies the project's AI Engineering Workflow evidence and reporting rules. Read-only by default; not for implementation or standalone bug diagnosis.
 ---
 
 # Code Review
@@ -18,7 +18,7 @@ A "review and fix" request must have clear edit authorization; review first, the
 ## Follow project context and shared rules
 
 - Inspect relevant project instructions and docs: `README.md`, `CONTRIBUTING.md`, task-specific acceptance criteria, architecture decisions, API contracts, local module conventions, and build/test configuration. Verify important descriptions against code; do not load every document unnecessarily.
-- Read `.ai-workflow/project-profile.md` and the relevant task brief if available. Follow `.ai-workflow/framework/core/workflow.mmd` for lifecycle, `decision-authority.md` for permissions, `quality-gates.md` for evidence, `agent-orchestration.md` for delegated reviews, and `communication-standard.md` for reports.
+- Read `.ai-workflow/project-profile.md` and the relevant task brief if available. Apply every row of its *Rule files by change type* table that matches the diff, even one the handoff did not name, and read those files. Follow `.ai-workflow/framework/core/workflow.mmd` for lifecycle, `decision-authority.md` for permissions, `quality-gates.md` for evidence, `agent-orchestration.md` for delegated reviews, and `communication-standard.md` for reports.
 - Do not edit, stage, commit, comment remotely, approve, merge, or run a potentially state-changing command without authorization. A skill is not a permission grant.
 
 ## 1. Establish an exact review baseline
@@ -63,7 +63,18 @@ Use [`references/actionable-finding-example.md`](references/actionable-finding-e
 - Severity measures **impact**, not proof; report confidence separately. Distinguish confirmed delivery blockers from suggestions.
 - State the **review verdict** as **Ready / Conditionally ready / Blocked / Unable to assess**. This is a review opinion, **not** authorization to open, merge, release, or waive required checks. Follow project policy for delivery.
 
-## 5. Report to the correct owner
+## 5. Re-review mode (after corrections)
+
+Use when the handoff says it is a re-review: it contains earlier findings with IDs, their disposition, and the diff since the last reviewed baseline.
+
+- Review **only** that diff and what it affects; do not repeat the full first review.
+- For each earlier finding, return **Resolved / Partly resolved / Not resolved** with evidence (file:line, the assertion or check that shows it). A passing test is evidence only if its assertions cover the finding's trigger.
+- Check the new diff for new problems, including regressions caused by the fixes and other changes made after the first review. Give new findings new IDs.
+- If the handoff lacks the earlier findings, the diff or the baseline, ask the coordinator instead of guessing.
+- Do not re-review findings marked **Deferred**; list them as deferred.
+- End with the verdict for the re-reviewed scope (Ready / Conditionally ready / Blocked / Unable to assess).
+
+## 6. Report to the correct owner
 
 Before a direct review report, the main agent automatically applies the completion self-audit in `.ai-workflow/framework/core/quality-gates.md` and relevant communication-standard fields. A delegated reviewer checks only its own handoff against scope, baseline, actual evidence, findings and limitations; the coordinator owns integrated delivery. Do not turn a read-only audit into implementation or imply tests ran. Report missing implementation approval if discovered; a later implementation request requires a presented plan and explicit approval.
 
@@ -72,4 +83,5 @@ Before a direct review report, the main agent automatically applies the completi
 - In a direct user review, lead with the **delivery decision** (for example, “Fix one issue before delivery; the other can wait”). For each actionable finding, explain in simple language **the problem, its user-visible impact (with an example when helpful), fix-now/fix-later priority, recommended correction, and evidence**. Include severity and confidence.
 - Keep default reports **concise and action-oriented**. Review all relevant requirements and tests internally, but do not output a full acceptance-criteria matrix, every test assertion, or long execution logs unless requested, required by project policy, or needed to explain a significant coverage gap. Do not hide important findings for brevity.
 - Record actual checks as **Passed / Failed / Blocked / Not run / Not applicable**, including environment and which significant behavior test assertions actually cover. Distinguish assertion inspection from execution, actual test scope from labels, and temporary/manual evidence from retained automated coverage. A reviewer returns coverage findings; the coordinator owns the integrated scenario map and final verification. A static review does not imply tests ran.
+- List **Rules applied**: the rule files you actually read and checked the diff against (and any matching row you could not apply, with the reason).
 - State review scope, baseline, unavailable evidence, possible pre-existing issues, actual agent strategy/count for substantial work, and whether any changes were made. Report independent re-review as not run when applicable, not implicitly passed. When no actionable finding exists, say so; it is not a proof of zero defects.

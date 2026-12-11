@@ -52,7 +52,7 @@ See [`references/reproduction-evidence-example.md`](references/reproduction-evid
 ## 4. Establish cause and make an authorized correction
 
 - Report root cause as **confirmed**, **supported but unverified**, or **unknown**, stating the evidence level.
-- For an authorized fix, change the smallest maintainable scope and preserve unrelated behavior. Add a focused retained regression test when appropriate; if only temporary/manual verification is possible, disclose the gap and reason. Do not force a testing framework or modify files for investigation-only.
+- For an authorized fix, change the smallest maintainable scope and preserve unrelated behavior. Check the fix against the matching rows of *Rule files by change type* in the project profile, and pass the same files to any reviewer. Add a focused retained regression test when appropriate; if only temporary/manual verification is possible, disclose the gap and reason. Do not force a testing framework or modify files for investigation-only.
 - Do not silently alter public contracts, database meaning, error semantics, or security behavior. Request any material decision before the affected change.
 - If a delegated investigation or fix reports back, the coordinator reports actual agent identity, responsibility, handoff state and verified evidence, owns integration and announces who will correct each material finding. A read-only investigator/reviewer does not edit; a subagent cannot declare the overall defect resolved.
 
@@ -73,7 +73,7 @@ Before reporting, the main agent automatically applies the completion self-audit
 2. **Problem:** Reported vs observed behavior, expected result, and the triggering example.
 3. **Cause:** Confirmed, supported but unverified, or unknown; cite code or test evidence.
 4. **Change:** What was modified, or explicitly state **No files changed**.
-5. **Agent execution and verification:** For substantial work, actual agent counts/roles, strategy and reason, handoffs and correction ownership; for authorized substantial fixes, map the scenario IDs to actual test/assertion references, level, automated/manual method, retained/one-time coverage, statuses and commands/environment. Distinguish pre-fix reproduction from post-fix result and material missing evidence or re-review. Report actual test changes versus plan and applicable measured coverage gates with limitations.
+5. **Agent execution and verification:** For substantial work, actual agent counts/roles, strategy and reason, handoffs and correction ownership; for authorized substantial fixes, map the scenario IDs to actual test/assertion references, level, automated/manual method, retained/one-time coverage, statuses and commands/environment. Distinguish pre-fix reproduction from post-fix result and material missing evidence or re-review (targeted re-review rule in `.ai-workflow/framework/core/agent-orchestration.md`). Report actual test changes versus plan and applicable measured coverage gates with limitations.
 6. **Delivery and next decision:** Local/PR/CI state if known; required approval or remaining blocker.
 
 After an implemented fix, follow the optional engineering review document rule in the communication standard; offer once after the completion report and generate only if requested/accepted. Investigation-only work has no automatic offer. Do not automatically prepare PR descriptions or inspect PR templates.

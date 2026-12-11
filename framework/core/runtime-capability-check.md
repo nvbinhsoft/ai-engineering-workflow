@@ -4,6 +4,8 @@
 
 ## During explicit workflow initialization
 
+Initialization and refresh start with a short plan and an approval stop ([decision authority](decision-authority.md#mandatory-plan-approval-g2)). The read-only inspection below may run while preparing that plan; the profile is written only after approval.
+
 After discovering the root provider instructions, installed skills, project facts, and relevant safe configuration, inspect **only accessible, nonsecret evidence**:
 
 1. **Provider/session:** Identify the actual running coding assistant and version if available. Do not infer the active provider merely from copied files.

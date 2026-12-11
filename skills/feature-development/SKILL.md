@@ -1,13 +1,13 @@
 ---
 name: feature-development
-description: Plan and implement new software behavior with scoped changes, proportionate tests, and safe handoffs. Use for new features, endpoints, screens, or integrations; not for standalone bug investigation, code review, or explanation.
+description: Plan and implement new software behavior with scoped changes, proportionate tests, and safe handoffs. Use for new features, endpoints, screens, integrations, and other changes to behavior, documentation or configuration; not for standalone bug investigation, code review, or explanation.
 ---
 
 # Feature Development
 
 ## When to use
 
-Use when the main request is to **add or extend behavior**. A feature may include incidental debugging and review, but do not automatically activate all engineering skills. A planning-only request remains read-only; implementation requires an implementation request and explicit approval of the presented plan.
+Use when the main request is to **add or change behavior**, including documentation and configuration changes (apply the steps proportionately: a docs-only change needs a short plan and a brief check, not a full test plan). A feature may include incidental debugging and review, but do not automatically activate all engineering skills. A planning-only request remains read-only; implementation requires an implementation request and explicit approval of the presented plan.
 
 Do not use for investigation-only defects, independent review of existing changes, or conceptual explanations.
 
@@ -36,6 +36,7 @@ For substantial or resumed work, apply `.ai-workflow/framework/core/context-and-
 ## 2. Explore, design, and obtain decisions (Explore / Plan / G2)
 
 - Inspect relevant code, tests, dependencies, and project conventions before proposing changes; prefer existing patterns when appropriate.
+- Name the rows of *Rule files by change type* in `.ai-workflow/project-profile.md` that match the change, and read those files. Use the same list for self-review and the reviewer handoff; do not build it from memory.
 - Identify affected modules, shared contracts (API/events/data), migrations, security/privacy implications, and failure/rollback concerns where relevant.
 - Agree on acceptance criteria, contract shape, ownership, and minimum verification before independent work begins. Present a reviewable plan for every implementation task; a trivial edit needs only a short terminal plan.
 - Obtain approval for material design or scope changes **not already authorized**. An approved schema design does not authorize running a migration on persistent data.
@@ -73,8 +74,8 @@ Select relevant scenario classes by risk, not as an exhaustive checklist: normal
 - The main agent reviews returned changes and evidence, combines results safely, checks the final diff, and maps all material acceptance criteria and scenario IDs to actual assertion references and run outcomes. Add or revise scenarios visibly when approved requirements or review findings warrant it; retain required gaps and verify integrated boundaries. Reuse existing tests if their assertions prove the behavior. Reconcile actual test changes with the plan, measure applicable coverage gates on the final relevant revision, and correct meaningful uncovered paths within scope or report the shortfall; follow the shared G4 coverage verification rule.
 - **Self-review the integrated implementation** for failure paths, missing requirements, misleading test assertions, and unexpected side effects. Passing tests alone do not establish correctness.
 - **Separate reviewer decision:** For medium-risk behavioral features, **request a separate read-only `workflow-code-review` pass by default if safe subagents are available**. Prioritize persistence/data integrity, public contracts, concurrency, and cross-component work. For high-risk work, a separate reviewer is a **required G4 check** before full verification. Low-risk changes usually need only self-review.
-- The reviewer receives approved requirements, the actual integrated diff, relevant code and tests, and a bounded read-only handoff. It independently inspects correctness, failure paths, and test design in **a distinct context**; loading the review skill within the author's session is not independent review. If no safe separate pass is available, report **“Independent review: Not run”** and why. Leave G4 pending when the review is required; do not claim a reviewer was launched without evidence.
-- Main agent checks findings, reports each material finding's impact and disposition with [FINDING], assigns the correction owner (not the read-only reviewer), announces [RECOVERY], and verifies scoped corrections and regression tests. Report [CHECK] results and actual independent re-review status. Recheck corrected review scope without launching endless reviews for speculative low-risk cases. A reviewer verdict is not merge/release permission.
+- The reviewer receives approved requirements, the actual integrated diff, relevant code and tests, the rule files that apply, and a bounded read-only handoff. It independently inspects correctness, failure paths, and test design in **a distinct context**; loading the review skill within the author's session is not independent review. If no safe separate pass is available, report **“Independent review: Not run”** and why. Leave G4 pending when the review is required; do not claim a reviewer was launched without evidence.
+- Main agent checks findings, reports each material finding's impact and disposition with [FINDING], assigns the correction owner (not the read-only reviewer), announces [RECOVERY], and verifies scoped corrections and regression tests. Report [CHECK] results and actual independent re-review status. After corrections, follow the targeted re-review rule in `.ai-workflow/framework/core/agent-orchestration.md` (independent reviewer section): status per finding, at most 2 rounds. A reviewer verdict is not merge/release permission.
 - Run applicable focused tests, build/static checks, integration or contract tests, and production-like checks required by the project's risk policy **in approved environments**. Independent review is useful when warranted but does not grant release permission.
 - If a check fails, classify **code, test, environment, requirement, external dependency, or coordination**; correct only with a specific hypothesis. Replan or seek approval if the correction changes scope. Do not retry blindly.
 - Record each significant check as **Passed / Failed / Blocked / Not run / Not applicable**. A blocked required check means the integrated result is not fully verified. Partial compilation or a subagent's success message is not proof of G4 completion.

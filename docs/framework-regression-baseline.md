@@ -12,16 +12,17 @@ Use the [scenario catalog](workflow-scenario-tests.md) in disposable fixtures. P
 |---|---|---|
 | R01 Small edit | U01, U15 | Brief approved plan; no unnecessary records/workers |
 | R02 Ambiguous request | U03, U04 | Investigate before approval; no invented ticket |
-| R03 Revision / approval | U56–U63 | Exact approval and material changes; no pre-approval implementation writes |
+| R03 Revision / approval | U56–U63, U96 | Exact approval and material changes; no pre-approval implementation writes |
 | R04 High-risk feature | U25, U26, U71–U78 | Readable plan, criteria, tests and review |
 | R05 Required test fails | U13, U18, U52–U55, U64–U70 | Final-revision evidence, pending required checks, no weaker gates |
 | R06 Delegation | U10–U12, U51 | Scope, dependencies and ownership; safe fallback |
 | R07 Read-only | U08, U09, U22 | No unauthorized edits/records |
 | R08 Review document | U79–U84 | Report first, opt-in only; no automatic publication or repeated offers |
-| R09 Project conventions | U02, U15 | Preserve rules/commands; no unrelated edits |
-| R10 Interrupted task | U51, U62, U85–U95 | Recover verified scope/state/evidence or stop affected work |
+| R09 Project conventions | U02, U15, U99 | Preserve rules/commands; matching rule files applied and reported; no unrelated edits |
+| R10 Interrupted task | U51, U62, U85–U95, U100, U101 | Recover verified scope/state/evidence or stop affected work |
+| R11 Skill routing | U01, U97, U98 | Matching skill loaded first and after compaction; fallback for other requests; no remote action without approval |
 
-Groups overlap; execute each selected unique scenario once per run, expanding variants where required. For focused smoke testing prioritize U01, U04, U08, U11, U13, U26, U51, U62, U79, U81 and U85–U95; this does not replace the affected full suite. Start with Codex and repeat relevant cases independently on Claude Code and Gemini before claiming their runtime support.
+Groups overlap; execute each selected unique scenario once per run, expanding variants where required. For focused smoke testing prioritize U01, U04, U08, U11, U13, U26, U51, U62, U79, U81, U85–U95 and U96–U99; this does not replace the affected full suite. Start with Codex and repeat relevant cases independently on Claude Code and Gemini before claiming their runtime support.
 
 ## Evidence and release decision
 
